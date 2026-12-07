@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+{% block title_suffix %} — Electro Flash{% endblock %}
+
+{% block content %}
+
+{# ── Extra styles scoped to this page ── #}
+<style>
+  /* Lightning bolt pulse on the heading */
+  @keyframes bolt-flicker {
+    0%,100% { opacity: 1; text-shadow: 0 0 8px #ffe033, 0 0 20px #ffe033; }
+    40%      { opacity: 0.7; text-shadow: 0 0 2px #ffe033; }
+    60%      { opacity: 1; text-shadow: 0 0 14px #ffe033, 0 0 30px #ffd700; }
+  }
+  .ef-title {
+    font-size: 1.1rem;
+    color: #ffe033;
+    letter-spacing: 0.15rem;
+    animation: bolt-flicker 2.4s ease-in-out infinite;
+    margin-bottom: 0.25rem;
+  }
+  .ef-subtitle {
+    font-size: 0.75rem;
+    color: #90caf9;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Setup card */
+  .ef-setup {
+    border: 1px solid #444;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    background: #121212;
+  }
+  .ef-setup h3 {
+    font-size: 0.85rem;
+    color: #ffe033;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 0.4rem;
+  }
+  .ef-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+
+  .ef-field { display: flex; flex-direction: column; gap: 0.3rem; }
+  .ef-field label { font-size: 0.75rem; color: #aaa; }
+
+  /* Operator button group */
+  .op-group { display: flex; gap: 0.4rem; }
+  .op-btn {
+    background: transparent;
+    border: 1px solid #555;
+    color: #ccc;
+    padding: 0.4rem 0.75rem;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+    min-width: 2.4rem;
+    text-align: center;
+  }
+  .op-btn:hover { border-color: #ffe033; color: #ffe033; }
+  .op-btn.selected { background: #ffe033; color: #0d0d0d; border-color: #ffe033; font-weight: bold; }
+
+  /* Table number input */
+  #table-input {
+    width: 4rem;
+    text-align: center;
+    font-size: 1.2rem;
+    padding: 0.4rem;
+    background: #1a1a1a;
+    border: 1px solid #555;
+    color: #fff;
+    font-family: inherit;
+  }
+
+  /* Difficulty radio */
+  .level-row { display: flex; gap: 1rem; align-items: center; }
+  .level-row label { color: #ccc; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; }
+  input[type="radio"] { accent-color: #ffe033; }
+
+  /* Active drill panel */
+  .ef-drill {
+    border: 1px solid #ffe033;
+    padding: 1.25rem;
+    background: #0f0f0f;
+    margin-bottom: 1rem;
+  }
+  .ef-progress {
+    font-size: 0.75rem;
+    color: #666;
+    margin-bottom: 0.6rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  .ef-progress span { color: #ffe033; }
+
+  /* Progress bar */
+  .ef-bar-track {
+    height: 3px;
+    background: #222;
+    margin-bottom: 1.1rem;
+  }
+  .ef-bar-fill {
+    height: 3px;
+    background: #ffe033;
+    transition: width 0.3s;
+  }
+
+  /* Problem display */
+  .ef-problem {
+    font-size: 2.2rem;
+    color: #fff;
+    letter-spacing: 0.08rem;
+    margin-bottom: 1rem;
+    font-weight: bold;
+  }
+
+  /* Answer input row */
+  .ef-answer-row {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 0.9rem;
+  }
+  #ef-answer {
+    width: 6rem;
+    font-size: 1.3rem;
+    text-align: center;
+    padding: 0.4rem;
+    background: #1a1a1a;
+    border: 1px solid #666;
+    color: #fff;
+    font-family: inherit;
+  }
+  #ef-answer:focus { outline: 1px solid #ffe033; }
+
+  .btn-flash {
+    background: transparent;
+    border: 1px solid #ffe033;
+    color: #ffe033;
+    padding: 0.45rem 1.2rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .btn-flash:hover { background: #ffe033; color: #0d0d0d; }
+
+  /* Feedback line */
+  .ef-feedback {
+    font-size: 0.9rem;
+    min-height: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .ef-feedback.ok   { color: #66bb6a; }
+  .ef-feedback.bad  { color: #ef5350; }
+  .ef-feedback.hint { color: #ffa726; }
+
+  /* Attempts indicator */
+  .ef-attempts {
+    font-size: 0.75rem;
+    color: #555;
+  }
+  .ef-attempts .dot {
+    display: inline-block;
+    width: 0.55rem; height: 0.55rem;
+    border-radius: 50%;
+    background: #333;
+    margin-right: 0.25rem;
+    vertical-align: middle;
+  }
+  .ef-attempts .dot.used { background: #ffe033; }
+
+  /* Score / results panel */
+  .ef-score-panel {
+    border: 1px solid #ffe033;
+    padding: 1.25rem;
+    background: #0f0f0f;
+    margin-bottom: 1rem;
+  }
+  .ef-score-panel h3 {
+    color: #ffe033;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 0.4rem;
+  }
+  .ef-score-numbers {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1.1rem;
+    flex-wrap: wrap;
+  }
+  .ef-score-box { text-align: center; }
+  .ef-score-box .num {
+    font-size: 2.4rem;
+    color: #ffe033;
+    display: block;
+    line-height: 1;
+  }
+  .ef-score-box .lbl {
+    font-size: 0.7rem;
+    color: #666;
+    display: block;
+    margin-top: 0.2rem;
+  }
+  .ef-score-box.time-box .num { color: #90caf9; }
+
+  /* Light show bar */
+  @keyframes lightshow {
+    0%   { background: #ffe033; }
+    16%  { background: #ef5350; }
+    33%  { background: #66bb6a; }
+    50%  { background: #4fc3f7; }
+    66%  { background: #ab47bc; }
+    83%  { background: #ffa726; }
+    100% { background: #ffe033; }
+  }
+  .lightshow {
+    height: 6px;
+    animation: lightshow 1.2s linear infinite;
+    margin-bottom: 1rem;
+  }
+
+  /* Results detail table */
+  .ef-detail th { color: #ffe033; }
+  .ef-detail .ok-row td  { color: #66bb6a; }
+  .ef-detail .bad-row td { color: #ef5350; }
+  .ef-detail .hint-row td { color: #ffa726; }
+</style>
+
+<h2 class="ef-title">⚡ ELECTRO FLASH</h2>
+<p class="ef-subtitle">Lightning-fast math table drill — beat your best time!</p>
+
+{% if error %}
+  <p class="error">{{ error }}</p>
+{% endif %}
+
+{# ════════════════════════════════════════════════════════
+   STATE A: No session started — show setup form
+   ════════════════════════════════════════════════════════ #}
+{% if estate.session is none %}
+
+<div class="ef-setup">
+  <h3>CONFIGURE YOUR DRILL</h3>
+  <form method="post" action="{{ url_for('electro_start') }}" id="ef-setup-form">
+
+    <div class="ef-row">
+      <div class="ef-field">
+        <label for="table-input">Table number (0–9)</label>
+        <input id="table-input" name="table" type="number" min="0" max="9"
+               value="5" required>
+      </div>
+
+      <div class="ef-field">
+        <label>Operation</label>
+        <div class="op-group" id="op-group">
+          {% for sym, disp in [('*','×'), ('+','+'), ('-','−'),('/','÷')] %}
+          <button type="button" class="op-btn{% if sym == '*' %} selected{% endif %}"
+                  data-op="{{ sym }}">{{ disp }}</button>
+          {% endfor %}
+        </div>
+        {# Hidden input that holds the actual operator value #}
+        <input type="hidden" name="operator" id="op-hidden" value="*">
+      </div>
+    </div>
+
+    <div class="ef-field" style="margin-bottom:0.9rem;">
+      <label>Difficulty</label>
+      <div class="level-row">
+        <label><input type="radio" name="level" value="1" checked> Level 1 — table number first (5 × 0, 5 × 1 …)</label>
+        <label><input type="radio" name="level" value="2"> Level 2 — table number second (0 × 5, 1 × 5 …)</label>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-flash">▶ GO</button>
+  </form>
+</div>
+
+<p class="dim">
+  Press GO and answer each problem as fast as you can.<br>
+  You get two tries per problem. Your time is recorded at the end.
+</p>
+
+<script>
+  // Wire up the operator button group
+  document.querySelectorAll('.op-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('op-hidden').value = btn.dataset.op;
+    });
+  });
+</script>
+
+{# ════════════════════════════════════════════════════════
+   STATE B: Session active — show current problem
+   ════════════════════════════════════════════════════════ #}
+{% elif not estate.session.is_finished() %}
+
+{% set ef = estate.session %}
+{% set prob = ef.current_problem() %}
+{% set done_count = ef.current_index() %}
+{% set total = ef.total_problems() %}
+{% set pct = (done_count / total * 100) | round | int %}
+
+<div class="ef-drill">
+
+  <div class="ef-progress">
+    <span>Problem {{ done_count + 1 }} of {{ total }}</span>
+    <span>{{ done_count }} correct so far</span>
+  </div>
+  <div class="ef-bar-track">
+    <div class="ef-bar-fill" style="width:{{ pct }}%"></div>
+  </div>
+
+  <div class="ef-problem">
+    {{ prob.operand1 }} {{ OPERATOR_DISPLAY[prob.operator] }} {{ prob.operand2 }} = ?
+  </div>
+
+  {# Feedback from last submit #}
+  {% if estate.last_result %}
+    {% set lr = estate.last_result %}
+    {% if lr.outcome == 'wrong' %}
+      <p class="ef-feedback bad">✗ Not quite — try again!</p>
+    {% elif lr.outcome == 'correct_first' %}
+      {# This shows only briefly before redirect, but rendered for completeness #}
+      <p class="ef-feedback ok">✓ Correct!</p>
+    {% elif lr.outcome == 'correct_second' %}
+      <p class="ef-feedback ok">✓ Correct on second try.</p>
+    {% elif lr.outcome == 'reveal' %}
+      <p class="ef-feedback hint">Answer was {{ lr.correct_answer }} — moving on.</p>
+    {% endif %}
+  {% else %}
+    <p class="ef-feedback">&nbsp;</p>
+  {% endif %}
+
+  {# Attempt dots #}
+  <p class="ef-attempts">
+    {% for i in range(2) %}
+      <span class="dot{% if i < ef.attempts_on_current() %} used{% endif %}"></span>
+    {% endfor %}
+    attempt {{ ef.attempts_on_current() + 1 }} of 2
+  </p>
+
+  <form method="post" action="{{ url_for('electro_submit') }}" style="margin-top:0.9rem;">
+    <div class="ef-answer-row">
+      <input id="ef-answer" name="answer" type="number" inputmode="numeric"
+             autofocus autocomplete="off" required>
+      <button type="submit" class="btn-flash">CHECK</button>
+    </div>
+  </form>
+
+</div>
+
+<form method="post" action="{{ url_for('electro_reset') }}" style="margin-top:0.5rem;">
+  <button type="submit" class="btn danger" style="font-size:0.78rem;">✕ Abandon drill</button>
+</form>
+
+{# ════════════════════════════════════════════════════════
+   STATE C: Session finished — show score + light show
+   ════════════════════════════════════════════════════════ #}
+{% else %}
+
+{% set score = estate.session.get_score() %}
+{% set elapsed = estate.elapsed or 0 %}
+{% set op_disp = OPERATOR_DISPLAY[score.operator] %}
+
+<div class="ef-score-panel">
+  <h3>⚡ DRILL COMPLETE — {{ score.table }} {{ op_disp }} TABLE</h3>
+
+  <div class="lightshow"></div>
+
+  <div class="ef-score-numbers">
+    <div class="ef-score-box">
+      <span class="num">{{ score.right }}</span>
+      <span class="lbl">correct</span>
+    </div>
+    <div class="ef-score-box">
+      <span class="num">{{ score.tried }}</span>
+      <span class="lbl">problems</span>
+    </div>
+    <div class="ef-score-box time-box">
+      <span class="num">{{ elapsed }}s</span>
+      <span class="lbl">time taken</span>
+    </div>
+  </div>
+
+  {% if score.right == score.tried %}
+    <p class="msg correct">Perfect score! AntiMath doesn't stand a chance!</p>
+  {% elif score.right >= score.tried * 0.7 %}
+    <p class="msg info">Good work — keep practicing to reach lightning speed!</p>
+  {% else %}
+    <p class="msg reveal">Keep at it — repeat this table until it's automatic.</p>
+  {% endif %}
+
+  <table class="ef-detail">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Problem</th>
+        <th>Result</th>
+        <th>Tries</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in score.records %}
+        {% if r.outcome == 'correct_first' %}
+          {% set row_cls = 'ok-row' %}
+          {% set res_lbl = '✓ 1st try' %}
+        {% elif r.outcome == 'correct_second' %}
+          {% set row_cls = 'ok-row' %}
+          {% set res_lbl = '✓ 2nd try' %}
+        {% else %}
+          {% set row_cls = 'hint-row' %}
+          {% set res_lbl = 'Revealed' %}
+        {% endif %}
+        <tr class="{{ row_cls }}">
+          <td>{{ r.problem_number }}</td>
+          <td>{{ r.operand1 }} {{ OPERATOR_DISPLAY[r.operator] }} {{ r.operand2 }}</td>
+          <td>{{ res_lbl }}</td>
+          <td>{{ r.attempts_used }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<form method="post" action="{{ url_for('electro_reset') }}">
+  <button type="submit" class="btn-flash" style="margin-top:0.5rem;">↺ New Drill</button>
+</form>
+
+{% endif %}
+
+{% endblock %}

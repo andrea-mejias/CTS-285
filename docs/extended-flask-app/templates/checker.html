@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title_suffix %} — Answer Checker{% endblock %}
+
+{% block content %}
+<h2>── Answer Checker ─────────────────────</h2>
+
+{% if error %}
+  <p class="error">✗  {{ error }}</p>
+{% endif %}
+
+{# ── No problem loaded yet — show problem entry form ── #}
+{% if state.problem is none %}
+  <p class="dim">Enter a problem below. You get 2 attempts before the answer is revealed.</p>
+  <form method="post" action="{{ url_for('checker_load') }}">
+    <label for="problem">Problem (e.g. 9 + 4 or 7 * 8)</label>
+    <input id="problem" name="problem" type="text" placeholder="6 * 7" autofocus required>
+    <button type="submit">Load Problem</button>
+  </form>
+
+{# ── Problem loaded ── #}
+{% else %}
+  {% set p = state.problem %}
+  {% set result = state.last_result %}
+
+  <p class="problem-str">{{ p.operand1 }} {{ p.operator }} {{ p.operand2 }} = ?</p>
+
+  {# Feedback from last submission #}
+  {% if result %}
+    {% if result.outcome == "correct_first" %}
+      <div class="msg correct">✓  Correct on the first try! Great work.</div>
+    {% elif result.outcome == "correct_second" %}
+      <div class="msg correct">✓  Correct on the second try! You got it.</div>
+    {% elif result.outcome == "reveal" %}
+      <div class="msg reveal">✗  Two attempts used. The correct answer was: <strong>{{ result.correct_answer }}</strong></div>
+    {% elif result.outcome == "wrong" %}
+      <div class="msg wrong">✗  Wrong. Attempts remaining: {{ result.attempts_remaining }}</div>
+    {% endif %}
+  {% endif %}
+
+  {# Answer form — shown while problem is not done #}
+  {% if not state.done %}
+    <form method="post" action="{{ url_for('checker_submit') }}">
+      <label for="answer">
+        {% if state.attempt_number == 0 %}Answer{% else %}Try again{% endif %}
+        (attempt {{ state.attempt_number + 1 }} of 2)
+      </label>
+      <input id="answer" name="answer" type="number" inputmode="numeric" autofocus required>
+      <button type="submit">Check Answer</button>
+    </form>
+  {% else %}
+    <p class="dim mt">Problem complete.</p>
+  {% endif %}
+
+  {# Controls #}
+  <div class="mt">
+    <form method="post" action="{{ url_for('checker_reset') }}" style="display:inline">
+      <button type="submit">New Problem</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}
