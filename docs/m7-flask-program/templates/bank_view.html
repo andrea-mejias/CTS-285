@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title_suffix %} — View Bank{% endblock %}
+
+{% block content %}
+<h2>── Memory Bank Contents ───────────────</h2>
+
+<p class="dim">{{ store.count() }} / {{ store.MAX_PROBLEMS }} problems stored</p>
+
+{% if store.is_empty() %}
+  <p class="dim">Bank is empty. <a href="{{ url_for('main.bank_add') }}">Add a problem →</a></p>
+{% else %}
+  <table>
+    <thead>
+      <tr><th>#</th><th>Problem</th><th>Remove</th></tr>
+    </thead>
+    <tbody>
+    {% for p in store.get_all() %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ problem_text(p) }} = ?</td>
+        <td>
+          <form method="post" action="{{ url_for('main.bank_remove') }}" class="inline">
+            {{ csrf_field() }}
+            <input type="hidden" name="problem_id" value="{{ p.id }}">
+            <button type="submit" class="danger btn-sm" aria-label="Remove {{ problem_text(p) }}">✕</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <form method="post" action="{{ url_for('main.bank_clear') }}" class="mt">
+    {{ csrf_field() }}
+    <button type="submit" class="danger">Clear All</button>
+  </form>
+{% endif %}
+
+<p class="mt">
+  <a href="{{ url_for('main.bank_add') }}" class="btn">Add Problem</a>
+  &nbsp;
+  <a href="{{ url_for('main.practice') }}" class="btn">Start Practice</a>
+</p>
+{% endblock %}

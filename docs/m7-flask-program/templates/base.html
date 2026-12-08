@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>DataMan v2.0{% block title_suffix %}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dataman.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="banner">
+    <h1>D A T A M A N  v2.0</h1>
+    <p>Modernized Math Practice</p>
+  </header>
+
+  {% set ep = (request.endpoint or '').rpartition('.')[2] %}
+  <nav aria-label="Main">
+    <a href="{{ url_for('main.index') }}"{% if ep == 'index' %} class="active" aria-current="page"{% endif %}>Home</a>
+    <a href="{{ url_for('main.checker') }}"{% if ep.startswith('checker') %} class="active" aria-current="page"{% endif %}>1. Answer Checker</a>
+    <a href="{{ url_for('main.practice') }}"{% if ep.startswith('practice') %} class="active" aria-current="page"{% endif %}>2. Memory Practice</a>
+    <a href="{{ url_for('main.bank_add') }}"{% if ep.startswith('bank_add') %} class="active" aria-current="page"{% endif %}>3. Add Problem</a>
+    <a href="{{ url_for('main.bank_view') }}"{% if ep in ('bank_view', 'bank_remove', 'bank_clear') %} class="active" aria-current="page"{% endif %}>4. View Bank</a>
+    <a href="{{ url_for('main.electro') }}"{% if ep.startswith('electro') %} class="active" aria-current="page"{% endif %}>5. Electro Flash</a>
+  </nav>
+
+  <main class="content" id="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="msg {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>DataMan v2.0 — your Memory Bank and progress are stored in this browser.</footer>
+</body>
+</html>

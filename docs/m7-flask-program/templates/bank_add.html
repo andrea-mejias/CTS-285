@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title_suffix %} — Add Problem{% endblock %}
+
+{% block content %}
+<h2>── Add Problem to Memory Bank ─────────</h2>
+
+<p class="dim">Current count: {{ store.count() }} / {{ store.MAX_PROBLEMS }}</p>
+
+{% if store.is_full() %}
+  <p class="msg reveal">Memory Bank is full ({{ store.MAX_PROBLEMS }} problems). Remove one to add more.</p>
+  <a href="{{ url_for('main.bank_view') }}" class="btn">Manage Bank</a>
+{% else %}
+  <p>Format: <strong>operand1 operator operand2</strong></p>
+  <p class="dim mb">Operators: +  -  *  /&nbsp;&nbsp;&nbsp;Example: 6 * 7</p>
+
+  <form method="post" action="{{ url_for('main.bank_add_submit') }}">
+    {{ csrf_field() }}
+    <label for="problem">Problem</label>
+    <input id="problem" name="problem" type="text" placeholder="6 * 7" autocomplete="off" autofocus required maxlength="20">
+    <button type="submit">Add to Bank</button>
+  </form>
+{% endif %}
+
+<p class="mt dim">
+  <a href="{{ url_for('main.bank_view') }}">View all problems in bank →</a>
+</p>
+{% endblock %}

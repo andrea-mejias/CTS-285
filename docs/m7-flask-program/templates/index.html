@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>── Choose a mode ──────────────────────</h2>
+
+<ul class="menu">
+  <li><a class="menu-link" href="{{ url_for('main.checker') }}">
+    <strong>1. Answer Checker</strong>
+    <span>Enter any arithmetic problem. Two attempts before the answer is revealed.</span>
+  </a></li>
+  <li><a class="menu-link" href="{{ url_for('main.practice') }}">
+    <strong>2. Memory Bank Practice</strong>
+    <span>Work through your saved problems and get a score at the end.</span>
+  </a></li>
+  <li><a class="menu-link" href="{{ url_for('main.bank_add') }}">
+    <strong>3. Add Problem</strong>
+    <span>Save a problem to your Memory Bank ({{ bank_count }} / {{ bank_max }} used).</span>
+  </a></li>
+  <li><a class="menu-link" href="{{ url_for('main.bank_view') }}">
+    <strong>4. View Bank</strong>
+    <span>Review, remove or clear your saved problems.</span>
+  </a></li>
+  <li><a class="menu-link" href="{{ url_for('main.electro') }}">
+    <strong>5. ⚡ Electro Flash</strong>
+    <span>Timed drill of a whole math table. Beat your best time.</span>
+  </a></li>
+</ul>
+{% endblock %}

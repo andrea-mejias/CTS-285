@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title_suffix %} — {{ name }}{% endblock %}
+
+{% block content %}
+<p class="err-code">{{ code }}</p>
+<h2>{{ name }}</h2>
+<p>{{ description }}</p>
+<p class="mt"><a class="btn" href="{{ url_for('main.index') }}">Back to Home</a></p>
+{% endblock %}

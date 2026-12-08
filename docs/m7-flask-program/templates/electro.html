@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title_suffix %} — Electro Flash{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/electro.css') }}">{% endblock %}
+
+{% block content %}
+
+<h2 class="ef-title">⚡ ELECTRO FLASH</h2>
+<p class="ef-subtitle">Lightning-fast math table drill — beat your best time!</p>
+
+{# ════════ STATE A: no drill running — setup form ════════ #}
+{% if ef is none %}
+
+<div class="ef-setup">
+  <h3>CONFIGURE YOUR DRILL</h3>
+  <form method="post" action="{{ url_for('main.electro_start') }}">
+    {{ csrf_field() }}
+
+    <div class="ef-row">
+      <div class="ef-field">
+        <label for="table-input">Table number (0–9)</label>
+        <input id="table-input" name="table" type="number" min="0" max="9" step="1" value="5" required>
+      </div>
+
+      <fieldset class="op-group">
+        <legend>Operation</legend>
+        {% for sym, name in [('*', 'multiply'), ('+', 'add'), ('-', 'subtract'), ('/', 'divide')] %}
+        <label class="op-btn" title="{{ name }}">
+          <input type="radio" name="operator" value="{{ sym }}"{% if loop.first %} checked{% endif %} aria-label="{{ name }}">
+          <span aria-hidden="true">{{ OPERATOR_DISPLAY[sym] }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+    </div>
+
+    <fieldset class="ef-field level-fieldset">
+      <legend>Difficulty</legend>
+      <div class="level-row">
+        <label><input type="radio" name="level" value="1" checked> Level 1 — table number first (5 × 0, 5 × 1 …)</label>
+        <label><input type="radio" name="level" value="2"> Level 2 — table number second (0 × 5, 1 × 5 …)</label>
+      </div>
+    </fieldset>
+
+    <button type="submit" class="btn-flash">▶ GO</button>
+  </form>
+</div>
+
+<p class="dim">
+  Press GO and answer each problem as fast as you can.<br>
+  You get two tries per problem. Your time is recorded at the end.
+</p>
+
+{# ════════ STATE B: drill running ════════ #}
+{% elif not finished %}
+
+<div class="ef-drill">
+
+  <div class="ef-progress">
+    <span>Problem {{ done_count + 1 }} of {{ total }}</span>
+    <span>{{ correct_so_far }} correct so far</span>
+  </div>
+  <progress value="{{ done_count }}" max="{{ total }}" aria-label="Drill progress"></progress>
+
+  <div class="ef-problem">{{ problem_text(prob) }} = ?</div>
+
+  {% set lr = estate.last_result %}
+  {% if lr %}
+    {% if lr.outcome == 'wrong' %}
+      <p class="ef-feedback bad" role="status">✗ Not quite — try again!</p>
+    {% elif lr.outcome == 'correct_first' %}
+      <p class="ef-feedback ok" role="status">✓ Correct!</p>
+    {% elif lr.outcome == 'correct_second' %}
+      <p class="ef-feedback ok" role="status">✓ Correct on second try.</p>
+    {% elif lr.outcome == 'reveal' %}
+      <p class="ef-feedback hint" role="status">Answer was {{ lr.correct_answer }} — moving on.</p>
+    {% endif %}
+  {% else %}
+    <p class="ef-feedback">&nbsp;</p>
+  {% endif %}
+
+  <p class="ef-attempts">
+    {% for i in range(2) %}<span class="dot{% if i < attempts_used %} used{% endif %}"></span>{% endfor %}
+    attempt {{ attempts_used + 1 }} of 2
+  </p>
+
+  <form method="post" action="{{ url_for('main.electro_submit') }}" class="ef-form">
+    {{ csrf_field() }}
+    <input type="hidden" name="step" value="{{ done_count }}:{{ attempts_used }}">
+    <div class="ef-answer-row">
+      <label for="ef-answer" class="sr-only">Your answer</label>
+      <input id="ef-answer" name="answer" type="number" step="1" inputmode="numeric"
+             autofocus autocomplete="off" required>
+      <button type="submit" class="btn-flash">CHECK</button>
+    </div>
+  </form>
+
+</div>
+
+<form method="post" action="{{ url_for('main.electro_reset') }}" class="mt-sm">
+  {{ csrf_field() }}
+  <button type="submit" class="btn danger btn-sm">✕ Abandon drill</button>
+</form>
+
+{# ════════ STATE C: drill finished ════════ #}
+{% else %}
+
+{% set op_disp = OPERATOR_DISPLAY[score.operator] %}
+
+<div class="ef-score-panel">
+  <h3>⚡ DRILL COMPLETE — {{ score.table }} {{ op_disp }} TABLE</h3>
+
+  <div class="lightshow" aria-hidden="true"></div>
+
+  <div class="ef-score-numbers">
+    <div class="ef-score-box">
+      <span class="num">{{ score.right }}</span>
+      <span class="lbl">correct</span>
+    </div>
+    <div class="ef-score-box">
+      <span class="num">{{ score.tried }}</span>
+      <span class="lbl">problems</span>
+    </div>
+    <div class="ef-score-box time-box">
+      <span class="num">{{ elapsed }}s</span>
+      <span class="lbl">time taken</span>
+    </div>
+  </div>
+
+  {% if score.right == score.tried %}
+    <p class="msg correct">Perfect score! AntiMath doesn't stand a chance!</p>
+  {% elif score.right >= score.tried * 0.7 %}
+    <p class="msg info">Good work — keep practicing to reach lightning speed!</p>
+  {% else %}
+    <p class="msg reveal">Keep at it — repeat this table until it's automatic.</p>
+  {% endif %}
+
+  <table class="ef-detail">
+    <thead>
+      <tr><th>#</th><th>Problem</th><th>Result</th><th>Tries</th></tr>
+    </thead>
+    <tbody>
+      {% for r in score.records %}
+        {% if r.outcome == 'correct_first' %}
+          {% set row_cls = 'ok-row' %}{% set res_lbl = '✓ 1st try' %}
+        {% elif r.outcome == 'correct_second' %}
+          {% set row_cls = 'ok-row' %}{% set res_lbl = '✓ 2nd try' %}
+        {% else %}
+          {% set row_cls = 'hint-row' %}{% set res_lbl = 'Revealed' %}
+        {% endif %}
+        <tr class="{{ row_cls }}">
+          <td>{{ r.problem_number }}</td>
+          <td>{{ problem_text(r) }}</td>
+          <td>{{ res_lbl }}</td>
+          <td>{{ r.attempts_used }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<form method="post" action="{{ url_for('main.electro_reset') }}">
+  {{ csrf_field() }}
+  <button type="submit" class="btn-flash mt-sm">↺ New Drill</button>
+</form>
+
+{% endif %}
+
+{% endblock %}

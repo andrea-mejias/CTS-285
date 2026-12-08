@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title_suffix %} — Answer Checker{% endblock %}
+
+{% block content %}
+<h2>── Answer Checker ─────────────────────</h2>
+
+{% if problem is none %}
+  <p class="dim">Enter a problem below. You get 2 attempts before the answer is revealed.</p>
+  <form method="post" action="{{ url_for('main.checker_load') }}">
+    {{ csrf_field() }}
+    <label for="problem">Problem (e.g. 9 + 4 or 7 * 8)</label>
+    <input id="problem" name="problem" type="text" placeholder="6 * 7" autocomplete="off" autofocus required maxlength="20">
+    <button type="submit">Load Problem</button>
+  </form>
+
+{% else %}
+  <p class="problem-str">{{ problem_text(problem) }} = ?</p>
+
+  {% if result %}
+    {% if result.outcome == "correct_first" %}
+      <div class="msg correct" role="status">✓  Correct on the first try! Great work.</div>
+    {% elif result.outcome == "correct_second" %}
+      <div class="msg correct" role="status">✓  Correct on the second try! You got it.</div>
+    {% elif result.outcome == "reveal" %}
+      <div class="msg reveal" role="status">✗  Two attempts used. The correct answer was: <strong>{{ result.correct_answer }}</strong></div>
+    {% elif result.outcome == "wrong" %}
+      <div class="msg wrong" role="status">✗  Wrong. Attempts remaining: {{ result.attempts_remaining }}</div>
+    {% endif %}
+  {% endif %}
+
+  {% if not done %}
+    <form method="post" action="{{ url_for('main.checker_submit') }}">
+      {{ csrf_field() }}
+      <input type="hidden" name="step" value="{{ attempts_used }}">
+      <label for="answer">
+        {% if attempts_used == 0 %}Answer{% else %}Try again{% endif %}
+        (attempt {{ attempts_used + 1 }} of 2)
+      </label>
+      <input id="answer" name="answer" type="number" step="1" inputmode="numeric" autocomplete="off" autofocus required>
+      <button type="submit">Check Answer</button>
+    </form>
+  {% else %}
+    <p class="dim mt">Problem complete.</p>
+  {% endif %}
+
+  <div class="mt">
+    <form method="post" action="{{ url_for('main.checker_reset') }}" class="inline">
+      {{ csrf_field() }}
+      <button type="submit">New Problem</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

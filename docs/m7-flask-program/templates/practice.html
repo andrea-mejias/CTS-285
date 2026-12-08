@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title_suffix %} — Memory Practice{% endblock %}
+
+{% block content %}
+<h2>── Memory Bank Practice ───────────────</h2>
+
+{# ── Not started yet ── #}
+{% if not pstate.active %}
+  {% if store.is_empty() %}
+    <p>Memory Bank is empty. <a href="{{ url_for('main.bank_add') }}" class="btn">Add a problem</a></p>
+  {% else %}
+    <p>{{ store.count() }} problem(s) ready. Work through each one; you get 2 attempts per problem.</p>
+    <form method="post" action="{{ url_for('main.practice_start') }}">
+      {{ csrf_field() }}
+      <button type="submit">Begin Practice</button>
+    </form>
+  {% endif %}
+
+{# ── Session over (all done, or ended early) ── #}
+{% elif finished %}
+  {% set score = score_from_records(pstate.records) %}
+  <p class="msg info">{% if pstate.ended_early %}Session ended early.{% else %}Session complete!{% endif %}</p>
+
+  <p><strong>Score: {{ score.right }} right out of {{ score.tried }} tried</strong></p>
+
+  {% if pstate.records %}
+    <table>
+      <thead>
+        <tr><th>#</th><th>Problem</th><th>Result</th><th>Tries</th></tr>
+      </thead>
+      <tbody>
+      {% for r in pstate.records %}
+        <tr>
+          <td>{{ r.problem_number }}</td>
+          <td>{{ problem_text(r) }} = ?</td>
+          <td>{{ outcome_label(r.outcome) }}</td>
+          <td>{{ r.attempts_used }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('main.practice_reset') }}" class="mt">
+    {{ csrf_field() }}
+    <button type="submit">Practice Again</button>
+  </form>
+
+{# ── Active session — current problem ── #}
+{% else %}
+  {% set result = pstate.last_result %}
+
+  <p class="dim">Problem {{ pstate.index + 1 }} of {{ total }}</p>
+  <p class="problem-str">{{ problem_text(current) }} = ?</p>
+
+  {% if result %}
+    {% if result.outcome == "correct_first" %}
+      <div class="msg correct" role="status">✓  Correct on the first try!</div>
+    {% elif result.outcome == "correct_second" %}
+      <div class="msg correct" role="status">✓  Correct on the second try!</div>
+    {% elif result.outcome == "reveal" %}
+      <div class="msg reveal" role="status">✗  Two attempts used. Answer: <strong>{{ result.correct_answer }}</strong></div>
+    {% elif result.outcome == "wrong" %}
+      <div class="msg wrong" role="status">✗  Wrong. Attempts remaining: {{ result.attempts_remaining }}</div>
+    {% endif %}
+  {% endif %}
+
+  {% set step = pstate.index ~ ':' ~ attempts_used %}
+  {% if not checker_done %}
+    <form method="post" action="{{ url_for('main.practice_submit') }}">
+      {{ csrf_field() }}
+      <input type="hidden" name="step" value="{{ step }}">
+      <label for="answer">
+        {% if attempts_used == 0 %}Answer{% else %}Try again{% endif %}
+        (attempt {{ attempts_used + 1 }} of 2)
+      </label>
+      <input id="answer" name="answer" type="number" step="1" inputmode="numeric" autocomplete="off" autofocus required>
+      <button type="submit">Check Answer</button>
+    </form>
+  {% else %}
+    <form method="post" action="{{ url_for('main.practice_next') }}">
+      {{ csrf_field() }}
+      <input type="hidden" name="step" value="{{ step }}">
+      <button type="submit" autofocus>{% if pstate.index + 1 < total %}Next Problem →{% else %}See Results →{% endif %}</button>
+    </form>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('main.practice_quit') }}" class="mt">
+    {{ csrf_field() }}
+    <button type="submit" class="danger">End Session</button>
+  </form>
+{% endif %}
+{% endblock %}
