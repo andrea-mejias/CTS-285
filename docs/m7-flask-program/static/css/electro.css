@@ -1,0 +1,218 @@
+/* Lightning bolt pulse on the heading */
+@keyframes bolt-flicker {
+  0%,100% { opacity: 1; text-shadow: 0 0 8px #ffe033, 0 0 20px #ffe033; }
+  40%      { opacity: 0.7; text-shadow: 0 0 2px #ffe033; }
+  60%      { opacity: 1; text-shadow: 0 0 14px #ffe033, 0 0 30px #ffd700; }
+}
+.ef-title {
+  font-size: 1.1rem;
+  color: #ffe033;
+  letter-spacing: 0.15rem;
+  animation: bolt-flicker 2.4s ease-in-out infinite;
+  margin-bottom: 0.25rem;
+}
+.ef-subtitle {
+  font-size: 0.75rem;
+  color: #90caf9;
+  margin-bottom: 1.25rem;
+}
+
+/* Setup card */
+.ef-setup {
+  border: 1px solid #444;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  background: #121212;
+}
+.ef-setup h3 {
+  font-size: 0.85rem;
+  color: #ffe033;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid #2a2a2a;
+  padding-bottom: 0.4rem;
+}
+.ef-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+
+.ef-field { display: flex; flex-direction: column; gap: 0.3rem; }
+.ef-field label { font-size: 0.75rem; color: #aaa; }
+
+/* Operator picker (radio buttons styled as buttons; works without JavaScript) */
+fieldset.op-group { border: 0; display: flex; gap: 0.4rem; }
+.op-group legend { font-size: 0.75rem; color: #aaa; margin-bottom: 0.3rem; padding: 0; }
+.op-btn { position: relative; display: inline-block; margin: 0; cursor: pointer; }
+.op-btn input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.op-btn span {
+  display: block;
+  border: 1px solid #555;
+  color: #ccc;
+  padding: 0.4rem 0.75rem;
+  font-size: 1rem;
+  min-width: 2.4rem;
+  text-align: center;
+  transition: background 0.12s, border-color 0.12s;
+}
+.op-btn:hover span { border-color: #ffe033; color: #ffe033; }
+.op-btn input:checked + span { background: #ffe033; color: #0d0d0d; border-color: #ffe033; font-weight: bold; }
+.op-btn input:focus-visible + span { outline: 2px solid #4fc3f7; outline-offset: 2px; }
+
+/* Table number input */
+#table-input {
+  width: 4rem;
+  text-align: center;
+  font-size: 1.2rem;
+  padding: 0.4rem;
+  background: #1a1a1a;
+  border: 1px solid #555;
+  color: #fff;
+  font-family: inherit;
+}
+
+/* Difficulty radio */
+.level-row { display: flex; gap: 1rem; align-items: center; }
+.level-row label { color: #ccc; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; }
+input[type="radio"] { accent-color: #ffe033; }
+
+/* Active drill panel */
+.ef-drill {
+  border: 1px solid #ffe033;
+  padding: 1.25rem;
+  background: #0f0f0f;
+  margin-bottom: 1rem;
+}
+.ef-progress {
+  font-size: 0.75rem;
+  color: #666;
+  margin-bottom: 0.6rem;
+  display: flex;
+  justify-content: space-between;
+}
+.ef-progress span { color: #ffe033; }
+
+/* Problem display */
+.ef-problem {
+  font-size: 2.2rem;
+  color: #fff;
+  letter-spacing: 0.08rem;
+  margin-bottom: 1rem;
+  font-weight: bold;
+}
+
+/* Answer input row */
+.ef-answer-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+#ef-answer {
+  width: 6rem;
+  font-size: 1.3rem;
+  text-align: center;
+  padding: 0.4rem;
+  background: #1a1a1a;
+  border: 1px solid #666;
+  color: #fff;
+  font-family: inherit;
+}
+#ef-answer:focus { outline: 1px solid #ffe033; }
+
+.btn-flash {
+  background: transparent;
+  border: 1px solid #ffe033;
+  color: #ffe033;
+  padding: 0.45rem 1.2rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.btn-flash:hover { background: #ffe033; color: #0d0d0d; }
+
+/* Feedback line */
+.ef-feedback {
+  font-size: 0.9rem;
+  min-height: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+.ef-feedback.ok   { color: #66bb6a; }
+.ef-feedback.bad  { color: #ef5350; }
+.ef-feedback.hint { color: #ffa726; }
+
+/* Attempts indicator */
+.ef-attempts {
+  font-size: 0.75rem;
+  color: #555;
+}
+.ef-attempts .dot {
+  display: inline-block;
+  width: 0.55rem; height: 0.55rem;
+  border-radius: 50%;
+  background: #333;
+  margin-right: 0.25rem;
+  vertical-align: middle;
+}
+.ef-attempts .dot.used { background: #ffe033; }
+
+/* Score / results panel */
+.ef-score-panel {
+  border: 1px solid #ffe033;
+  padding: 1.25rem;
+  background: #0f0f0f;
+  margin-bottom: 1rem;
+}
+.ef-score-panel h3 {
+  color: #ffe033;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #2a2a2a;
+  padding-bottom: 0.4rem;
+}
+.ef-score-numbers {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 1.1rem;
+  flex-wrap: wrap;
+}
+.ef-score-box { text-align: center; }
+.ef-score-box .num {
+  font-size: 2.4rem;
+  color: #ffe033;
+  display: block;
+  line-height: 1;
+}
+.ef-score-box .lbl {
+  font-size: 0.7rem;
+  color: #666;
+  display: block;
+  margin-top: 0.2rem;
+}
+.ef-score-box.time-box .num { color: #90caf9; }
+
+/* Light show bar */
+@keyframes lightshow {
+  0%   { background: #ffe033; }
+  16%  { background: #ef5350; }
+  33%  { background: #66bb6a; }
+  50%  { background: #4fc3f7; }
+  66%  { background: #ab47bc; }
+  83%  { background: #ffa726; }
+  100% { background: #ffe033; }
+}
+.lightshow {
+  height: 6px;
+  animation: lightshow 1.2s linear infinite;
+  margin-bottom: 1rem;
+}
+
+/* Results detail table */
+.ef-detail th { color: #ffe033; }
+.ef-detail .ok-row td  { color: #66bb6a; }
+.ef-detail .bad-row td { color: #ef5350; }
+.ef-detail .hint-row td { color: #ffa726; }
+
+/* Fieldset resets + screen-reader-only helper */
+.level-fieldset { border: 0; }
+.level-fieldset legend { font-size: 0.75rem; color: #aaa; margin-bottom: 0.3rem; padding: 0; }
+.level-fieldset { margin-bottom: 0.9rem; }
+.ef-form { margin-top: 0.9rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
